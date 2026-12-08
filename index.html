@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LostIsland — Sinh Tồn Trên Đảo Hoang</title>
+  <link rel="icon" type="image/png" href="assets/fish/clownfish.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="wood-frame title-card">
+        <div class="title-crest">
+          <div class="title-badge">ĐẢO HOANG NHIỆT ĐỚI • PIXEL SURVIVAL</div>
+          <h1 class="game-title">LOST ISLAND</h1>
+          <p class="game-subtitle">Gieo mảnh vườn xanh, thả cần lúc hoàng hôn và lắng nghe nhịp sóng biển khơi.</p>
+        </div>
+        <div class="title-actions">
+          <button id="btn-continue" class="pixel-btn primary hidden">Tiếp tục hành trình</button>
+          <button id="btn-new-game" class="pixel-btn primary">Bắt đầu hành trình mới</button>
+        </div>
+        <div class="controls-strip">
+          <span><b>WASD</b> Di chuyển</span>
+          <span><b>Click / Space</b> Dùng công cụ &amp; Câu cá</span>
+          <span><b>E / F</b> Tương tác</span>
+          <span><b>1-9</b> Thanh đồ</span>
+          <span><b>I</b> Túi</span>
+          <span><b>C</b> Chế tạo</span>
+          <span><b>J</b> Sổ cá</span>
+          <span><b>L</b> Thư chai</span>
+          <span><b>M</b> Bản đồ</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="wood-panel stats-panel">
+          <div class="stat-row"><span class="stat-icon" data-ui-icon="0"></span><div class="stat-track"><div id="bar-hp" class="stat-fill hp"></div></div><span id="val-hp" class="stat-num">100</span></div>
+          <div class="stat-row"><span class="stat-icon" data-ui-icon="1"></span><div class="stat-track"><div id="bar-hunger" class="stat-fill hunger"></div></div><span id="val-hunger" class="stat-num">94</span></div>
+          <div class="stat-row"><span class="stat-icon" data-ui-icon="2"></span><div class="stat-track"><div id="bar-thirst" class="stat-fill thirst"></div></div><span id="val-thirst" class="stat-num">92</span></div>
+          <div class="stat-row"><span class="stat-icon" data-ui-icon="3"></span><div class="stat-track"><div id="bar-stamina" class="stat-fill stamina"></div></div><span id="val-stamina" class="stat-num">100</span></div>
+        </div>
+        <div id="buff-pill" class="wood-chip hidden">Tốc độ Cà phê đảo</div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="wood-panel clock-panel">
+          <div class="clock-main">
+            <span id="weather-icon-slot" class="stat-icon" data-ui-icon="5"></span>
+            <div>
+              <div id="hud-day-time" class="clock-time">Ngày 1 • 06:30</div>
+              <div id="hud-biome" class="clock-sub">Bãi Cát Nam • Nắng trong</div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-buttons">
+          <button class="pixel-btn mini" data-open="inventory" title="Túi đồ (I)">Túi [I]</button>
+          <button class="pixel-btn mini" data-open="craft" title="Chế tạo & Nấu ăn (C)">Chế tạo [C]</button>
+          <button class="pixel-btn mini" data-open="journal" title="Sổ tay cá (J)">Sổ cá [J]</button>
+          <button class="pixel-btn mini" data-open="letters" title="Thư trong chai (L)">Thư [L]</button>
+          <button class="pixel-btn mini" data-open="map" title="Bản đồ đảo (M)">Bản đồ [M]</button>
+          <button id="btn-save-now" class="pixel-btn mini" title="Lưu ngay">Lưu</button>
+          <button id="btn-mute" class="pixel-btn mini" title="Bật/tắt âm thanh">Âm</button>
+        </div>
+      </div>
+
+      <div id="context-hint" class="context-pill hidden"></div>
+      <div id="toast-bar" class="toast-bar"></div>
+
+      <!-- Fishing Mini-game Panel -->
+      <div id="fishing-ui" class="wood-panel fishing-panel hidden">
+        <div class="fishing-title" id="fishing-zone-label">Đang kéo cá...</div>
+        <div class="fishing-bars">
+          <div class="fishing-track" id="fishing-track">
+            <div id="fishing-zone" class="fishing-catch-zone"></div>
+            <div id="fishing-marker" class="fishing-fish-marker"></div>
+          </div>
+          <div class="fishing-prog-track">
+            <div id="fishing-prog-fill" class="fishing-prog-fill"></div>
+          </div>
+        </div>
+        <div class="fishing-hint">Giữ Chuột / Space để nâng thanh xanh</div>
+      </div>
+
+      <!-- Bottom Hotbar -->
+      <div class="hud-bottom">
+        <div id="held-info" class="held-label"></div>
+        <div id="hotbar" class="hotbar-row"></div>
+      </div>
+    </div>
+
+    <!-- Parchment Dialogue Box -->
+    <div id="dialogue-box" class="parchment-dialogue hidden">
+      <canvas id="dialogue-portrait" width="64" height="64" class="portrait-canvas"></canvas>
+      <div class="dialogue-body">
+        <div id="dialogue-speaker" class="dialogue-speaker">Người sống sót</div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <div id="dialogue-next" class="dialogue-next">Bấm Space hoặc Click để tiếp tục</div>
+      </div>
+    </div>
+
+    <!-- Modal Overlay (Inventory / Chest / Craft / Cook / Journal / Letters / Map / Raft / Ending) -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-box" class="wood-frame modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Túi Đồ</h2>
+          <button id="modal-close" class="pixel-btn mini danger">Đóng [Esc]</button>
+        </div>
+        <div id="modal-content" class="modal-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
